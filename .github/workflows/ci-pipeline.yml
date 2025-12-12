@@ -1,0 +1,39 @@
+name: CI/CD Slopsquatting Defense Demo
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+
+    # === Critical Defense Breakpoint ===
+    # 這是防禦核心：先執行攔截腳本
+    # 如果 security_gate.py 回傳 exit(1)，流程會在這裡直接 Fail，不會往下執行
+    - name: Run LLM Security Gate (Pre-install Check)
+      run: |
+        echo "[INFO] Starting Security Gate..."
+        python security_gate.py
+
+    # === Original Installation Step ===
+    # 只有上面的步驟成功 (exit 0)，這裡才會執行
+    - name: Install Dependencies (npm install)
+      run: |
+        echo "[INFO] Security check passed. Installing dependencies..."
+        npm install
